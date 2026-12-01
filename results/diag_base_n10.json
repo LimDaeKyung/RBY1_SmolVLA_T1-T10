@@ -1,0 +1,156 @@
+{
+  "tasks": [
+    {
+      "task": "T1",
+      "successes": 16,
+      "episodes": 20,
+      "rate": 0.8,
+      "ci95": [
+        0.5633859970033317,
+        0.9426660029499672
+      ],
+      "wall_minutes": 13.0,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T2",
+      "successes": 13,
+      "episodes": 20,
+      "rate": 0.65,
+      "ci95": [
+        0.40781146546717184,
+        0.8460907952154588
+      ],
+      "wall_minutes": 20.0,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T3",
+      "successes": 5,
+      "episodes": 20,
+      "rate": 0.25,
+      "ci95": [
+        0.08657146910143461,
+        0.49104587170795744
+      ],
+      "wall_minutes": 30.3,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T4",
+      "successes": 10,
+      "episodes": 20,
+      "rate": 0.5,
+      "ci95": [
+        0.27195784956079183,
+        0.7280421504392081
+      ],
+      "wall_minutes": 9.1,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T5",
+      "successes": 16,
+      "episodes": 20,
+      "rate": 0.8,
+      "ci95": [
+        0.5633859970033317,
+        0.9426660029499672
+      ],
+      "wall_minutes": 51.2,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T6",
+      "successes": 18,
+      "episodes": 20,
+      "rate": 0.9,
+      "ci95": [
+        0.6830172859809177,
+        0.9876514728297052
+      ],
+      "wall_minutes": 5.5,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T7",
+      "successes": 0,
+      "episodes": 20,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.1684334709830853
+      ],
+      "wall_minutes": 66.4,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T8",
+      "successes": 19,
+      "episodes": 20,
+      "rate": 0.95,
+      "ci95": [
+        0.7512672372279722,
+        0.9987349105020502
+      ],
+      "wall_minutes": 11.6,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T9",
+      "successes": 6,
+      "episodes": 20,
+      "rate": 0.3,
+      "ci95": [
+        0.11893159040572769,
+        0.5427891822762891
+      ],
+      "wall_minutes": 114.8,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T10",
+      "successes": 4,
+      "episodes": 20,
+      "rate": 0.2,
+      "ci95": [
+        0.05733399705003277,
+        0.4366140029966683
+      ],
+      "wall_minutes": 131.7,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    }
+  ],
+  "macro_average": 0.5349999999999999,
+  "eval_minutes": 453.6
+}
