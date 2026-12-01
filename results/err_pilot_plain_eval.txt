@@ -1,0 +1,2 @@
+T3 n 20 succ 2 | first close lifted 3 missed 17 | of missed: empty carry 9 recovered 0 | median |aim err| mm xyz hit [5.2, 14.5, 1.8] miss [20.1, 35.5, 19.1] | idle tail median 0.0
+T10 n 20 succ 4 | first close lifted 6 missed 14 | of missed: empty carry 6 recovered 4 | median |aim err| mm xyz hit [12.1, 8.0, 5.5] miss [19.4, 28.8, 8.0] | idle tail median 0.0

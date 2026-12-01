@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {
+      "task": "T3",
+      "successes": 2,
+      "episodes": 20,
+      "rate": 0.1,
+      "ci95": [
+        0.012348527170294808,
+        0.31698271401908235
+      ],
+      "wall_minutes": 27.1,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    },
+    {
+      "task": "T10",
+      "successes": 4,
+      "episodes": 20,
+      "rate": 0.2,
+      "ci95": [
+        0.05733399705003277,
+        0.4366140029966683
+      ],
+      "wall_minutes": 57.9,
+      "videos": {
+        "success": null,
+        "failure": null
+      }
+    }
+  ],
+  "macro_average": 0.15000000000000002,
+  "eval_minutes": 85.0
+}
