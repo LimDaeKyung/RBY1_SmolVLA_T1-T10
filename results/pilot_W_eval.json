@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {
+      "task": "T3",
+      "successes": 2,
+      "episodes": 20,
+      "rate": 0.1,
+      "ci95": [
+        0.012348527170294808,
+        0.31698271401908235
+      ],
+      "wall_minutes": 47.6,
+      "videos": {
+        "success": "T3_success_seed200002.mp4",
+        "failure": "T3_failure_seed200000.mp4"
+      }
+    },
+    {
+      "task": "T10",
+      "successes": 6,
+      "episodes": 20,
+      "rate": 0.3,
+      "ci95": [
+        0.11893159040572769,
+        0.5427891822762891
+      ],
+      "wall_minutes": 75.2,
+      "videos": {
+        "success": "T10_success_seed200001.mp4",
+        "failure": "T10_failure_seed200000.mp4"
+      }
+    }
+  ],
+  "macro_average": 0.2,
+  "eval_minutes": 122.8
+}
