@@ -5,6 +5,7 @@
          offset (up to noise_mm); the recorded action stays the clean oracle target, so it corrects the offset
   B2     recovery: an unrecorded missed grasp (empty close next to the object, then a random part of the
          lift/carry) comes first; recording starts in that state and shows open, return, re-grasp
+  W      same as plain; the collector widens the task-object layout ranges (training demos only)
   A      larger goal margins: T4 pulls the drawer further, T2 pinches deeper
 
 All randomness comes from numpy default_rng([seed, 7, task number]); one layout seed gives one demonstration.

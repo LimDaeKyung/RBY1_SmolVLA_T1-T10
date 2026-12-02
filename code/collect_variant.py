@@ -37,7 +37,8 @@ p.add_argument("--joint-speed", type=float, default=0.8, help="arm joint slew li
 p.add_argument("--video", type=Path, help="front-camera mp4 of the first saved demonstration")
 p.add_argument("--video-all", type=Path, help="(debug) folder: front-camera mp4 of every attempt")
 p.add_argument("--video-camera", choices=["front", "head", "grid"], default="front", help="camera for --video/--video-all (grid: front + head + wrists)")
-p.add_argument("--variant", choices=["plain", "A", "B1", "B2"], required=True)
+p.add_argument("--variant", choices=["plain", "A", "B1", "B2", "W"], required=True)
+p.add_argument("--layout-scale", type=float, default=2.0, help="W: widen the x/y range of the task objects (ranges narrower than 10 cm) by this factor about their centre")
 p.add_argument("--noise-mm", type=float, default=30.0, help="B1: largest TCP offset")
 p.add_argument("--dry-run", action="store_true", help="(debug) do not save raw episodes")
 a = p.parse_args()
@@ -63,6 +64,17 @@ from video import Mp4Writer
 
 video_on = bool(a.video or a.video_all)
 env = sim_env.TaskEnv(app, a.task, joint_speed=a.joint_speed, front_video_size=(1280, 720) if video_on else None)
+if a.variant == "W":  # wider layouts for the training demonstrations only (evaluation keeps environments/Txx.json)
+    import copy
+    env.layout_spec = copy.deepcopy(env.layout_spec)
+    widened = {}
+    for name, o in env.layout_spec["objects"].items():
+        if "x" in o and o["x"][1] - o["x"][0] <= 0.1 + 1e-9:
+            for k in ("x", "y"):
+                c, h = sum(o[k]) / 2, (o[k][1] - o[k][0]) / 2 * a.layout_scale
+                o[k] = [round(c - h, 4), round(c + h, 4)]
+            widened[name] = {k: o[k] for k in ("x", "y")}
+    print("WIDENED", widened, flush=True)
 rawroot.mkdir(parents=True, exist_ok=True)
 import fcntl
 lock = (rawroot / ".collection.lock").open("w")
@@ -77,7 +89,7 @@ if previous and any(r["task"] != a.task for r in previous):
 for ep in rawroot.glob("episode-*/episode.json"):
     if json.loads(ep.read_text())["task"] != a.task:
         p.error(f"{rawroot} holds episodes of another task")
-metadata = env.recorder_metadata(extra={"oracle": {"script": "vla_lab/scripts/oracle_variants.py", "variant": a.variant, "noise_mm": a.noise_mm, "joint_speed": a.joint_speed,
+metadata = env.recorder_metadata(extra={"oracle": {"script": "vla_lab/scripts/oracle_variants.py", "variant": a.variant, "noise_mm": a.noise_mm, "layout_scale": a.layout_scale if a.variant == "W" else 1.0, "joint_speed": a.joint_speed,
                                                    "recovery": "missed grasp before recording" if a.variant == "B2" else "none (first try only)"}})
 rec = EpisodeRecorder(rawroot, metadata)
 saved = sum(1 for r in previous if r["saved"])
