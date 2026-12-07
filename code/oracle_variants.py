@@ -5,6 +5,7 @@
          offset (up to noise_mm); the recorded action stays the clean oracle target, so it corrects the offset
   B2     recovery: an unrecorded missed grasp (empty close next to the object, then a random part of the
          lift/carry) comes first; recording starts in that state and shows open, return, re-grasp
+  SG     side grasp for T3 / T10 (fingers forward-down, horizontal closing, release above the basket)
   W      same as plain; the collector widens the task-object layout ranges (training demos only)
   A      larger goal margins: T4 pulls the drawer further, T2 pinches deeper
 
@@ -32,6 +33,10 @@ class VariantOracle(O.Oracle):
             if env.task not in B2_TASKS:
                 raise ValueError(f"B2 is not defined for {env.task}")
             self.plan = self._with_miss(O.PLANS[env.task])
+        elif variant == "SG":
+            if env.task not in ("T3", "T10"):
+                raise ValueError(f"SG is defined for T3 and T10 only, not {env.task}")
+            self.plan = {"T3": plan_T3_side, "T10": plan_T10_side}[env.task](self)
         elif variant == "A":
             if env.task not in A_TASKS:
                 raise ValueError(f"A is not defined for {env.task}")
@@ -123,3 +128,51 @@ def plan_T2_deep(o):
     rest = np.array([plate[0], plate[1], plate[3] + (bowl[3] - bowl[2])])
     yield from O.pinch_rim_plan(o, "left", "bowl", rest, rim=rim, depth=A_DEPTH)
     yield from o.home("left")
+
+
+# ------------------------------------------------------------------ SG: side grasp for T3 / T10
+# Tall narrow objects (ketchup 45x67x158 mm, cans 56-66 mm wide, 72-74 mm tall): approach from the robot
+# side with the fingers pointing forward-down, close horizontally around the object's middle, lift, and
+# release above the basket centre (no lowering into the basket). SG_TILT = finger tilt from vertical (deg).
+SG_TILT = float(__import__("os").environ.get("ORACLE_SG_TILT", 65))
+SG_ZFRAC = float(__import__("os").environ.get("ORACLE_SG_ZFRAC", 0.55))   # grasp height as a fraction of the object height
+
+
+def side_grasp(o, side, obj, lift_to, stage_prefix=""):
+    a, R = O.tilt_frame(o, side, SG_TILT, 0, 90)          # closing axis horizontal (robot y)
+    c = o.env.object_center(obj)
+    h = O.size_of(o, obj)[2]
+    g = np.array([c[0], c[1], c[3] - h + SG_ZFRAC * h])
+    back = np.r_[a[:2], 0.0] / max(np.linalg.norm(a[:2]), 1e-6)
+    yield from o.move(side, g - 0.12 * back + 0.06 * O.UP, R, stage=stage_prefix + "approach")
+    yield from o.move(side, g - 0.05 * back, R, speed=0.06, stage=stage_prefix + "approach")
+    yield from o.move(side, g, R, speed=0.05, tol=0.005, settle=1.5, stage=stage_prefix + "pregrasp")
+    yield from o.grip(side, True, 1.2, stage=stage_prefix + "grasp")
+    yield from o.move(side, np.r_[g[:2], max(lift_to, g[2] + 0.06)], R, speed=0.08, stage=stage_prefix + "lift")
+    return R
+
+
+def side_drop(o, side, obj, basket, R, dy=0.0, stage_prefix=""):
+    off = o.carry_offset(side, obj)
+    half = O.size_of(o, obj)[2] / 2
+    above = np.array([basket[0], basket[1] + dy, 0.0]) - np.r_[off[:2], 0.0] + np.array([0, 0, basket[3] + half + 0.03 - off[2]])
+    yield from o.move(side, np.r_[above[:2], max(o.desired[side][0][2], above[2])], R, stage=stage_prefix + "carry")
+    yield from o.move(side, above, R, speed=0.06, stage=stage_prefix + "place")
+    yield from o.grip(side, False, 1.0, stage=stage_prefix + "release")
+    yield from o.move(side, above + 0.10 * O.UP, R, speed=0.08, stage=stage_prefix + "release_up")
+
+
+def plan_T3_side(o):
+    side, obj = "left", "ketchup"
+    basket = o.env.object_center("basket")
+    R = yield from side_grasp(o, side, obj, lift_to=basket[3] + O.size_of(o, obj)[2] + 0.06)
+    yield from side_drop(o, side, obj, basket, R)
+    yield from O.vertical_retreat(o, side, R)
+
+
+def plan_T10_side(o):
+    for side, obj, dy in [("left", "alphabet_soup", 0.035), ("right", "tomato_sauce", -0.035)]:
+        basket = o.env.object_center("basket")
+        R = yield from side_grasp(o, side, obj, lift_to=basket[3] + O.size_of(o, obj)[2] + 0.06, stage_prefix=f"{obj}:")
+        yield from side_drop(o, side, obj, basket, R, dy=dy, stage_prefix=f"{obj}:")
+        yield from O.vertical_retreat(o, side, R, stage=f"{obj}:retreat")

@@ -37,7 +37,7 @@ p.add_argument("--joint-speed", type=float, default=0.8, help="arm joint slew li
 p.add_argument("--video", type=Path, help="front-camera mp4 of the first saved demonstration")
 p.add_argument("--video-all", type=Path, help="(debug) folder: front-camera mp4 of every attempt")
 p.add_argument("--video-camera", choices=["front", "head", "grid"], default="front", help="camera for --video/--video-all (grid: front + head + wrists)")
-p.add_argument("--variant", choices=["plain", "A", "B1", "B2", "W"], required=True)
+p.add_argument("--variant", choices=["plain", "A", "B1", "B2", "W", "SG"], required=True)
 p.add_argument("--layout-scale", type=float, default=2.0, help="W: widen the x/y range of the task objects (ranges narrower than 10 cm) by this factor about their centre")
 p.add_argument("--noise-mm", type=float, default=30.0, help="B1: largest TCP offset")
 p.add_argument("--dry-run", action="store_true", help="(debug) do not save raw episodes")

@@ -12,6 +12,7 @@ import argparse, sys, json, csv, os, torch, numpy as np
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("--p", type=float, default=0.5); p.add_argument("--max-vram-gb", type=float, default=7.0)
 p.add_argument("--dataset-root", required=True)
+p.add_argument("--no-affine", action="store_true", help="with --dataset.image_transforms.enable=true: drop the RandomAffine transform (keep colour/sharpness)")
 a, rest = p.parse_known_args(); rest = rest[1:] if rest and rest[0] == "--" else rest
 total = torch.cuda.get_device_properties(0).total_memory
 torch.cuda.set_per_process_memory_fraction(min(1.0, a.max_vram_gb * 1024 ** 3 / total), 0)
@@ -34,6 +35,15 @@ for ep, g in data.assign(closed=closed).groupby("episode_index"):
     mask[g["index"].to_numpy()[g["frame_index"].to_numpy() < first]] = True
 MASK = torch.from_numpy(mask)
 print(f"SELECTIVE STATE DROPOUT p={a.p}: {mask.sum()} of {len(data)} frames eligible ({mask.mean():.1%}), free-object task indices {sorted(free_task_idx)}", flush=True)
+if a.no_affine:
+    import lerobot.datasets.transforms as TR
+    _init = TR.ImageTransforms.__init__
+    def _init_no_affine(self, cfg):
+        cfg.tfs = {k: v for k, v in cfg.tfs.items() if k != "affine"}
+        cfg.max_num_transforms = min(cfg.max_num_transforms, len(cfg.tfs))
+        print(f"IMAGE TRANSFORMS (no affine): {sorted(cfg.tfs)} max {cfg.max_num_transforms}", flush=True)
+        _init(self, cfg)
+    TR.ImageTransforms.__init__ = _init_no_affine
 from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
 _fwd = SmolVLAPolicy.forward
 def forward(self, batch, *args, **kw):
