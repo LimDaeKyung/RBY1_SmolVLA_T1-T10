@@ -1,0 +1,7 @@
+T1 n 50 succ 47 | first close lifted 49 missed 1 | of missed: empty carry 1 recovered 1 | median |aim err| mm xyz hit [4.5, 7.0, 2.3] miss [4.7, 3.4, 2.9] | idle tail median 0.0
+T2 n 50 succ 44 | first close lifted 43 missed 7 | of missed: empty carry 5 recovered 6 | median |aim err| mm xyz hit None miss None | idle tail median 0.0
+T3 n 50 succ 42 | first close lifted 33 missed 17 | of missed: empty carry 2 recovered 13 | median |aim err| mm xyz hit [5.6, 8.7, 38.6] miss [8.4, 13.9, 38.8] | idle tail median 0.0
+T7 n 50 succ 30 | first close lifted 30 missed 20 | of missed: empty carry 10 recovered 6 | median |aim err| mm xyz hit [130.6, 312.9, 235.3] miss [157.9, 317.9, 239.4] | idle tail median 0.0
+T8 n 50 succ 45 | first close lifted 45 missed 5 | of missed: empty carry 3 recovered 2 | median |aim err| mm xyz hit [10.0, 6.4, 4.2] miss [18.4, 12.6, 7.5] | idle tail median 0.0
+T9 n 50 succ 30 | first close lifted 38 missed 12 | of missed: empty carry 4 recovered 8 | median |aim err| mm xyz hit [6.1, 7.1, 2.5] miss [8.3, 7.4, 2.2] | idle tail median 0.0
+T10 n 50 succ 46 | first close lifted 43 missed 7 | of missed: empty carry 2 recovered 5 | median |aim err| mm xyz hit [7.3, 8.2, 2.8] miss [9.6, 15.3, 3.8] | idle tail median 0.0
