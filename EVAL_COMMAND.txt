@@ -1,0 +1,18 @@
+# RB-Y1 T1~T10 SmolVLA 최종 모델 평가 명령어
+# 최종 모델: 실험 11 (구간 선택적 상태 드롭아웃 + 시범 1,000개 + 100,000 step)
+# 공개 seed 자체 평가: 86.4 ± 3.0% (작업당 50회, seed 묶음 5개의 평균 ± SD)
+
+# 1) 모델 받기 (Git LFS 필요: sudo apt install git-lfs 또는 https://git-lfs.com)
+cd ~
+git lfs install
+git clone https://github.com/LimDaeKyung/RBY1_SmolVLA_T1-T10
+#   (이미 clone했다면: cd ~/RBY1_SmolVLA_T1-T10 && git lfs pull)
+#   확인: ls -l ~/RBY1_SmolVLA_T1-T10/model/pretrained_model/model.safetensors  -> 906,712,520 바이트
+
+# 2) 평가 (수업 매뉴얼의 eval_smolvla.sh 그대로; 추론 설정은 기본값 n_action_steps 50)
+conda activate lerobot-arena
+cd ~/lightwheel_rby1_transfer
+./vla_lab/eval_smolvla.sh \
+    --policy-path ~/RBY1_SmolVLA_T1-T10/model/pretrained_model \
+    --output ~/vla_lab_runs/eval_RBY1_SmolVLA_final \
+    --n-action-steps 50
