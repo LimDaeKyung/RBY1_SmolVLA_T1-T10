@@ -1,12 +1,34 @@
 # RB-Y1 T1~T10 SmolVLA 성공률 향상 연구: 진행 상황
 
-로보틱스 시뮬레이션 팀 프로젝트의 개인 진행 기록입니다. 자동 생성 시각: 2026-12-10 11:25
+로보틱스 시뮬레이션 팀 프로젝트의 개인 진행 기록입니다. 자동 생성 시각: 2026-12-10 11:26
 
 > 연구 질문: 오라클 시범으로 미세조정한 SmolVLA는 RB-Y1 T1~T10에서 왜 성공률이 낮은가? 원인 하나를 진단하고 그 원인을 겨냥해 성공률을 높인다.
 
 > **우리의 방법 요약: [METHOD.md](METHOD.md)** (상태 지름길 진단 → 구간 선택적 상태 드롭아웃)
 
-**파일럿 결과:** 있음
+## 재현 순서 (데이터 → 학습 → 평가)
+
+**준비**: 12주차 실습 매뉴얼의 "기본 환경 설치"와 "추가 설치"를 끝낸 `~/lightwheel_rby1_transfer`(main)가 필요하다. 이 저장소의 `lightwheel_rby1_transfer/` 폴더를 그 위에 그대로 복사한다. 추가 파일만 있고, 수업 레포의 파일은 수정하지 않는다.
+
+```bash
+git clone https://github.com/LimDaeKyung/RBY1_SmolVLA_T1-T10
+cp -r RBY1_SmolVLA_T1-T10/lightwheel_rby1_transfer/. ~/lightwheel_rby1_transfer/
+cd ~/lightwheel_rby1_transfer
+```
+
+| 순서 | 명령 | 내용 | 시간 (RTX 5060 Laptop 8GB) |
+|---|---|---|---|
+| 1 | `./vla_lab/final/01_collect_data.sh` | 시범 1,000개 (작업당 100). T3·T10은 옆 잡기 오라클(SG) | 약 15시간 |
+| 2 | `./vla_lab/final/02_merge.sh` | 20개 데이터셋 병합 (1,000 에피소드, 374,998 프레임) | 약 1시간 |
+| 3 | `./vla_lab/final/03_train.sh` | 구간 선택적 상태 드롭아웃 + 색 증강, 100,000 step, batch 16, seed 1000 | 약 24시간 20분, 최대 VRAM 6.37GB |
+| 4 | `./vla_lab/final/04_eval.sh <pretrained_model 경로>` | 수업의 `eval_smolvla.sh` 그대로, 공개 seed 작업당 50회 | 약 12시간 |
+
+- 추론과 평가 환경은 바꾸지 않았다. 우리 방법은 **학습에만** 쓴다(`vla_lab/scripts/train_statedrop_phase.py`).
+- 학습 시범 seed: 0~54(수업 오라클), 1000~1052(일반), 2000~2549(옆 잡기). 모두 0~9999 범위이다.
+- 진단 도구: `vla_lab/scripts/vision_state_swap.py`(입력 교차 시험), `policy_error.py`(파지 오차), `oracle_margin.py`(오라클 여유).
+
+
+
 
 ## 실험 보고서
 
